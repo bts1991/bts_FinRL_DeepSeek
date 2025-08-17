@@ -6,7 +6,7 @@ from openai import OpenAI
 
 # Set your OpenAI API key and base URL
 openai = OpenAI(
-    api_key= "mykey",  #Replace with your actual DeepInfra api key
+    api_key= "KJSsYnv9gn9QmDTHfPioMb5QorOXwHNP",  #Replace with your actual DeepInfra api key
     base_url="https://api.deepinfra.com/v1/openai",
 )
 
@@ -114,6 +114,18 @@ def process_csv(input_csv_path, output_csv_path, batch_size=5, chunk_size=1000):
     print(f"Process completed in {time.time() - start_time:.2f} seconds.")
 
 if __name__ == "__main__":
-    input_file = 'nasdaq_news_full.csv'  # Replace with your input file path
+    
+    # from datasets import load_dataset
+    # from itertools import islice
+    # import pandas as pd
+
+    # ds = load_dataset("Zihan1004/FNSPID",
+    #                 data_files="Stock_news/nasdaq_exteral_data.csv",
+    #                 streaming=True)["train"]
+
+    # rows = list(islice(ds, 10_000))  # 앞 1만 행만
+    # pd.DataFrame(rows).to_csv("data/nasdaq_exteral_data.csv", index=False)
+    
+    input_file = 'data/nasdaq_exteral_data.csv'  # Replace with your input file path
     output_file = 'sentiment_deepseek_' + input_file
     process_csv(input_file, output_file, batch_size=5, chunk_size=100000)

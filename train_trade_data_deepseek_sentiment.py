@@ -1,4 +1,6 @@
-#!/usr/bin/env python
+
+
+#!/usr/bin/env python3
 # coding: utf-8
 
 import pandas as pd
@@ -13,8 +15,8 @@ from finrl.config import INDICATORS
 import itertools
 
 
-columns_to_load = ['Date', 'Stock_symbol', 'sentiment_deepseek']
-sentiment = pd.read_csv('sentiment_deepseek.csv', usecols=columns_to_load)
+columns_to_load = ['Date', 'Stock_symbol', 'bert_sentiment']
+sentiment = pd.read_csv('data/sentiment_deepseek_nasdaq_exteral_data.csv', usecols=columns_to_load)
 #sentiment = pd.read_csv('sentiment_qwen_nasdaq_news_full.csv', usecols=columns_to_load)
 
 print(sentiment.head())
@@ -29,21 +31,25 @@ print(sentiment.head())
 
 
 
+# nasdaq_100_tickers_july_17_2023 = [
+#     "ADBE", "ADP", "ABNB", "ALGN", "GOOGL", "GOOG", "AMZN", "AMD", "AEP", "AMGN",
+#     "ADI", "ANSS", "AAPL", "AMAT", "ASML", "AZN", "TEAM", "ADSK", "BKR", "BIIB",
+#     "BKNG", "AVGO", "CDNS", "CHTR", "CTAS", "CSCO", "CTSH", "CMCSA", "CEG", "CPRT",
+#     "CSGP", "COST", "CRWD", "CSX", "DDOG", "DXCM", "FANG", "DLTR", "EBAY", "EA",
+#     "ENPH", "EXC", "FAST", "FTNT", "GEHC", "GILD", "GFS", "HON", "IDXX", "ILMN",
+#     "INTC", "INTU", "ISRG", "JD", "KDP", "KLAC", "KHC", "LRCX", "LCID", "LULU",
+#     "MAR", "MRVL", "MELI", "META", "MCHP", "MU", "MSFT", "MRNA", "MDLZ", "MNST",
+#     "NFLX", "NVDA", "NXPI", "ORLY", "ODFL", "ON", "PCAR", "PANW", "PAYX", "PYPL",
+#     "PDD", "PEP", "QCOM", "REGN", "ROST", "SGEN", "SIRI", "SBUX", "SNPS", "TMUS",
+#     "TSLA", "TXN", "TTD", "VRSK", "VRTX", "WBA", "WBD", "WDAY", "XEL", "ZM", "ZS"
+# ]
+
 nasdaq_100_tickers_july_17_2023 = [
-    "ADBE", "ADP", "ABNB", "ALGN", "GOOGL", "GOOG", "AMZN", "AMD", "AEP", "AMGN",
-    "ADI", "ANSS", "AAPL", "AMAT", "ASML", "AZN", "TEAM", "ADSK", "BKR", "BIIB",
-    "BKNG", "AVGO", "CDNS", "CHTR", "CTAS", "CSCO", "CTSH", "CMCSA", "CEG", "CPRT",
-    "CSGP", "COST", "CRWD", "CSX", "DDOG", "DXCM", "FANG", "DLTR", "EBAY", "EA",
-    "ENPH", "EXC", "FAST", "FTNT", "GEHC", "GILD", "GFS", "HON", "IDXX", "ILMN",
-    "INTC", "INTU", "ISRG", "JD", "KDP", "KLAC", "KHC", "LRCX", "LCID", "LULU",
-    "MAR", "MRVL", "MELI", "META", "MCHP", "MU", "MSFT", "MRNA", "MDLZ", "MNST",
-    "NFLX", "NVDA", "NXPI", "ORLY", "ODFL", "ON", "PCAR", "PANW", "PAYX", "PYPL",
-    "PDD", "PEP", "QCOM", "REGN", "ROST", "SGEN", "SIRI", "SBUX", "SNPS", "TMUS",
-    "TSLA", "TXN", "TTD", "VRSK", "VRTX", "WBA", "WBD", "WDAY", "XEL", "ZM", "ZS"
+    "ADBE", "ADP", "ABNB", "ALGN", "GOOGL", "GOOG", "AMZN", "AMD", "AEP", "AMGN", "SGEN"
 ]
 
-position = nasdaq_100_tickers_july_17_2023.index("SGEN")
-nasdaq_100_tickers_july_17_2023.remove("SGEN")
+# position = nasdaq_100_tickers_july_17_2023.index("SGEN")
+# nasdaq_100_tickers_july_17_2023.remove("SGEN")
 
 
 # In[9]:
@@ -68,13 +74,15 @@ TRADE_END_DATE = '2023-12-31'
 
 # In[10]:
 
-
+print("YahooDownloader 시작")
 df_raw = YahooDownloader(start_date = TRAIN_START_DATE,
                      end_date = TRADE_END_DATE,
                      ticker_list = nasdaq_100_tickers_july_17_2023).fetch_data()
 
+print("YahooDownloader 종료")
+print("!!!!!df_raw shape: ", df_raw)
 
-nasdaq_100_tickers_july_17_2023.insert(position, "SGEN")
+# nasdaq_100_tickers_july_17_2023.insert(position, "SGEN")
 
 # In[11]:
 
@@ -200,7 +208,7 @@ trade = data_split(processed_full, TRADE_START_DATE,TRADE_END_DATE)
 
 
 # Step 1: Create a copy of sentiment_small to avoid warnings
-def add_sentiment(train, sentiment, column_name='sentiment_deepseek'):
+def add_sentiment(train, sentiment, column_name='bert_sentiment'):
     sentiment_small = sentiment
     train_new = train
     train_new['date'] = pd.to_datetime(train_new['date'])
