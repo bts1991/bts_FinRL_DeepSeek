@@ -5,9 +5,14 @@ import pandas as pd
 from openai import OpenAI
 import requests
 
+from dotenv import load_dotenv
+
 API_URL = "https://router.huggingface.co/hf-inference/models/facebook/bart-large-mnli"
+
+load_dotenv()
+HF_TOKEN = os.getenv("HF_TOKEN")
 headers = {
-    "Authorization": f"Bearer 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",
+    "Authorization": f"Bearer {HF_TOKEN}",
 }
 
 def query(payload):
